@@ -1,0 +1,50 @@
+# Costruisce i pacchetti mappa offline di TrailValley e li pubblica come release.
+# L'app scarica sempre: https://github.com/samuelebortolotto/trailvalley-mappe/releases/latest/download/manifest.json
+name: Costruisci mappe
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 2 * *"   # il giorno 2 di ogni mese, alle 3 (UTC)
+  push:
+    branches: [main]
+    paths: ["scripts/**", "aree/**", ".github/workflows/costruisci-mappe.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mappe
+  cancel-in-progress: false
+
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PMTILES_VERSIONE: "1.31.2"
+      TIPPECANOE_VERSIONE: "2.79.0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Strumenti (GDAL, jq, pmtiles, tippecanoe)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin jq build-essential libsqlite3-dev zlib1g-dev > /dev/null
+          curl -sSfL -o /tmp/pmtiles.tgz "https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSIONE}/go-pmtiles_${PMTILES_VERSIONE}_Linux_x86_64.tar.gz"
+          sudo tar -xzf /tmp/pmtiles.tgz -C /usr/local/bin pmtiles
+          git clone -q --depth 1 --branch "$TIPPECANOE_VERSIONE" https://github.com/felt/tippecanoe.git /tmp/tippecanoe
+          make -s -j"$(nproc)" -C /tmp/tippecanoe > /dev/null && sudo make -s -C /tmp/tippecanoe install > /dev/null
+          pmtiles version; tippecanoe --version; gdal_contour --version
+
+      - name: Costruisci i pacchetti
+        run: scripts/costruisci.sh uscita
+
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="mappe-$(date -u +%Y-%m-%d)"
+          NOTE="Pacchetti mappa offline del Comprensorio Alta Val Nure. Dati: © OpenStreetMap contributors (ODbL), Protomaps, TINITALY/01 – INGV (CC BY 4.0)."
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" uscita/* --title "Mappe $(date -u +%d/%m/%Y)" --notes "$NOTE" --latest
