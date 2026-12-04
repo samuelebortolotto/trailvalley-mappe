@@ -17,14 +17,15 @@ LAVORO="$(mktemp -d)"
 mkdir -p "$USCITA"
 QUI="$(cd "$(dirname "$0")/.." && pwd)"
 
-MARGINE=0.02          # gradi (~1,5-2 km) attorno a ogni area
+MARGINE=0.02          # gradi (~1,5-2 km) attorno a ogni comune
+MARGINE_COMPRENSORIO=0.12  # più ampio: la mappa del comprensorio riempie anche schermi larghi
 MAXZOOM_BASE=15
 EQUIDISTANZA=25
 TILE_TINITALY="w49050 w49055 w49550 w49555"   # UTM 32N: E 500-600 km, N 4900-5000 km
 
 # Riquadro [ovest,sud,est,nord] di un GeoJSON, più il margine.
 riquadro() {
-  python3 - "$1" "$MARGINE" <<'PY'
+  python3 - "$1" "${2:-$MARGINE}" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1])); m = float(sys.argv[2])
 xs, ys = [], []
@@ -37,7 +38,7 @@ print(f"{min(xs)-m:.4f},{min(ys)-m:.4f},{max(xs)+m:.4f},{max(ys)+m:.4f}")
 PY
 }
 
-BBOX_COMPRENSORIO="$(riquadro "$QUI/aree/comprensorio.geojson")"
+BBOX_COMPRENSORIO="$(riquadro "$QUI/aree/comprensorio.geojson" "$MARGINE_COMPRENSORIO")"
 echo "Riquadro del comprensorio: $BBOX_COMPRENSORIO"
 
 # --- 1. Mappa di base da OpenStreetMap -----------------------------------------
