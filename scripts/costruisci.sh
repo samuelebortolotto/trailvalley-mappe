@@ -18,7 +18,7 @@ mkdir -p "$USCITA"
 QUI="$(cd "$(dirname "$0")/.." && pwd)"
 
 MARGINE=0.02          # gradi (~1,5-2 km) attorno a ogni comune
-MARGINE_COMPRENSORIO=0.12  # più ampio: la mappa del comprensorio riempie anche schermi larghi
+MARGINE_COMPRENSORIO=0.06  # ~5 km: un po' di contesto attorno al comprensorio, pacchetto ancora leggero
 MAXZOOM_BASE=15
 EQUIDISTANZA=25
 TILE_TINITALY="w49050 w49055 w49550 w49555"   # UTM 32N: E 500-600 km, N 4900-5000 km
