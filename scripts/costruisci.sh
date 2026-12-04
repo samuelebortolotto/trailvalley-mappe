@@ -47,6 +47,15 @@ echo "Build OpenStreetMap (Protomaps): $BUILD"
 pmtiles extract "https://build.protomaps.com/$BUILD" "$USCITA/base_comprensorio.pmtiles" \
   --bbox="$BBOX_COMPRENSORIO" --maxzoom="$MAXZOOM_BASE"
 
+# --- 1b. Mappa di base ampia, SOLO per la dashboard web -------------------------
+# Il browser scarica solo la porzione visibile, quindi l'area può essere grande: così
+# anche su schermi larghi attorno al comprensorio c'è mappa vera, non uno sfondo vuoto.
+# Non compare nel manifesto dei pacchetti dell'app.
+BBOX_VASTA="$(riquadro "$QUI/aree/comprensorio.geojson" 0.6)"
+echo "Riquadro della mappa ampia (dashboard): $BBOX_VASTA"
+pmtiles extract "https://build.protomaps.com/$BUILD" "$USCITA/base_dashboard.pmtiles" \
+  --bbox="$BBOX_VASTA" --maxzoom=14
+
 # --- 2. Curve di livello da TINITALY (INGV, CC BY 4.0) -------------------------
 for T in $TILE_TINITALY; do
   curl -sSfL --retry 3 -o "$LAVORO/$T.zip" "https://tinitaly.pi.ingv.it/data_1.1/${T}_s10/${T}_s10.zip"
@@ -96,6 +105,8 @@ manifest = {
     "equidistanza_curve_m": 25,
     "attribuzioni": ["© OpenStreetMap contributors (ODbL)", "Protomaps", "TINITALY/01 – INGV (CC BY 4.0)"],
     "pacchetti": pacchetti,
+    "dashboard": {"nome": "base_dashboard.pmtiles", "byte": os.path.getsize(os.path.join(uscita, "base_dashboard.pmtiles")),
+                  "sha256": sha(os.path.join(uscita, "base_dashboard.pmtiles"))},
 }
 json.dump(manifest, open(os.path.join(uscita, "manifest.json"), "w"), ensure_ascii=False, indent=2)
 for p in pacchetti: print(f"{p['nome']:22} {p['byte_totali']/1048576:6.1f} MB")
