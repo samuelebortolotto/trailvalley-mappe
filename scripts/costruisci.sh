@@ -51,7 +51,7 @@ pmtiles extract "https://build.protomaps.com/$BUILD" "$USCITA/base_comprensorio.
 # Il browser scarica solo la porzione visibile, quindi l'area può essere grande: così
 # anche su schermi larghi attorno al comprensorio c'è mappa vera, non uno sfondo vuoto.
 # Non compare nel manifesto dei pacchetti dell'app.
-BBOX_VASTA="$(riquadro "$QUI/aree/comprensorio.geojson" 0.6)"
+BBOX_VASTA="$(riquadro "$QUI/aree/comprensorio.geojson" 0.35)"
 echo "Riquadro della mappa ampia (dashboard): $BBOX_VASTA"
 pmtiles extract "https://build.protomaps.com/$BUILD" "$USCITA/base_dashboard.pmtiles" \
   --bbox="$BBOX_VASTA" --maxzoom=14
