@@ -7,6 +7,7 @@ Questo repository **pubblico** contiene solo la procedura che costruisce le **ma
 |---|---|
 | Intero comprensorio | `base_comprensorio.pmtiles`, `curve_comprensorio.pmtiles` |
 | Bettola, Farini, Ferriere, Ponte dell'Olio | `base_<comune>.pmtiles`, `curve_<comune>.pmtiles` |
+| Solo dashboard web (~30 km attorno al comprensorio, zoom 14) | `base_dashboard.pmtiles` |
 
 Elenco aggiornato con dimensioni e impronte SHA-256: [`manifest.json` dell'ultima release](https://github.com/samuelebortolotto/trailvalley-mappe/releases/latest/download/manifest.json).
 
